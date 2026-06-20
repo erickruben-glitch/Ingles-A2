@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cambridge KET A2 - Práctica Interactiva</title>
+    <title>Cambridge KET A2 - Verbos & Gramática</title>
     <style>
         :root {
             --primary: #007bff;
@@ -93,9 +93,7 @@
             font-weight: bold;
             border-radius: 6px;
             cursor: pointer;
-            transition: background 0.2s;
         }
-        button.action-btn:hover { background: #0056b3; }
         .feedback {
             font-weight: bold;
             padding: 10px;
@@ -120,66 +118,66 @@
 <body>
 
     <div class="card">
-        <h2>Cambridge A2 Prep Tracker</h2>
+        <h2>Cambridge A2 - Verbos & Pronunciación</h2>
         
         <div class="tabs">
-            <button class="tab-btn active" onclick="switchCategory('grammar')">Gramática</button>
-            <button class="tab-btn" onclick="switchCategory('verbs')">Verbos A2</button>
-            <button class="tab-btn" onclick="switchCategory('everyday')">Frases Diarias</button>
+            <button class="tab-btn active" onclick="switchCategory('irregulars')">Irregulares</button>
+            <button class="tab-btn" onclick="switchCategory('reg_past')">Regulares (-ed)</button>
+            <button class="tab-btn" onclick="switchCategory('pronunciation')">Sonido -ed (/id/, /t/, /d/)</button>
         </div>
 
         <div class="progress-container">
-            <span>Progreso de esta sección:</span>
+            <span>Preguntas completadas:</span>
             <div><span id="score-display" class="score-badge">0</span> / <span id="total-display">0</span></div>
         </div>
 
         <div class="question-box">
-            <p id="question-text">Cargando pregunta...</p>
+            <p id="question-text">Cargando...</p>
         </div>
 
         <div class="input-group">
-            <input type="text" id="user-input" placeholder="Escribe tu respuesta aquí..." autocomplete="off" onkeypress="handleKeyPress(event)">
+            <input type="text" id="user-input" placeholder="Tu respuesta..." autocomplete="off" onkeypress="handleKeyPress(event)">
             <button class="action-btn" onclick="checkAnswer()">Verificar</button>
         </div>
 
         <div id="feedback-box" class="feedback"></div>
 
-        <button class="reset-btn" onclick="resetProgress()">Reiniciar todo el progreso</button>
+        <button class="reset-btn" onclick="resetProgress()">Reiniciar Progreso</button>
     </div>
 
     <script>
+        // Datos extraídos y corregidos de tu REGULAR-AND-IRREGULAR-VERBS.pdf
         const database = {
-            grammar: [
-                { q: "Is ___ raining in Quito today?", a: "it", help: "Sujeto impersonal para el clima." },
-                { q: "This is a beautiful picture inspired ___ Venice.", a: "by", help: "Inspirado 'por' un lugar se dice 'inspired by'." },
-                { q: "I don't have ___ money to buy that expensive car.", a: "any", help: "Se usa en frases negativas para decir 'nada de'." },
-                { q: "She is ___ tallest student in the English class.", a: "the", help: "Artículo para el superlativo (la más alta)." },
-                { q: "Where ___ you go on vacation last summer?", a: "did", help: "Auxiliar para preguntas en pasado simple." }
+            irregulars: [
+                { q: "Past simple of BUY (Comprar):", a: "bought", help: "Se escribe con -ought al final." },
+                { q: "Past simple of BREAK (Romper):", a: "broke", help: "Cambia la 'ea' por 'o' y termina en 'e'." },
+                { q: "Past simple of DO (Hacer):", a: "did", help: "Es el auxiliar básico del pasado simple." },
+                { q: "Past simple of DRINK (Beber):", a: "drank", help: "Solo cambia la 'i' por una 'a'." },
+                { q: "Past simple of FORGET (Olvidar):", a: "forgot", help: "Cambia la 'e' por una 'o'." }
             ],
-            verbs: [
-                { q: "Yesterday, I ___ (compré) a new tool for my work.", a: "bought", help: "Pasado irregular del verbo 'buy'." },
-                { q: "He ___ (no habla) English very well yet.", a: "doesn't speak", help: "Negativo en presente para tercera persona (He/She)." },
-                { q: "We have ___ (visto) that movie twice.", a: "seen", help: "Participio del verbo 'see' para presente perfecto." },
-                { q: "Can you ___ (reparar) this machine, please?", a: "fix", help: "Verbo regular. Después de 'can' va el verbo base." },
-                { q: "She ___ (está haciendo) her homework right now.", a: "is doing", help: "Presente continuo para una acción en el momento." }
+            reg_past: [
+                { q: "Past simple of PLAN (Planear):", a: "planned", help: "¡Recuerda duplicar la 'n' (CVC) antes de agregar -ed!" },
+                { q: "Past simple of STUDY (Estudiar):", a: "studied", help: "La 'y' cambia por 'i' antes de agregar -ed." },
+                { q: "Past simple of HELP (Ayudar):", a: "helped", help: "Es un verbo regular directo, solo agrega -ed." },
+                { q: "Past simple of ARRHIVE (Llegar):", a: "arrived", help: "Como ya termina en 'e', solo se le agrega la 'd'." },
+                { q: "Past simple of WANT (Querer):", a: "wanted", help: "Verbo regular directo, agrega -ed." }
             ],
-            everyday: [
-                { q: "___ ___ ___? (¿A qué te dedicas / Cuál es tu trabajo?)", a: "what do you do", help: "Frase típica para preguntar la profesión." },
-                { q: "How ___ is this radio? (¿Cuánto cuesta...?)", a: "much", help: "Pregunta estándar para precios." },
-                { q: "Excuse me, can you tell me the ___ to the museum?", a: "way", help: "Pedir direcciones: 'the way to' (el camino a)." },
-                { q: "Nice to ___ you. (Gusto en conocerte)", a: "meet", help: "Frase básica de saludo al conocer a alguien." },
-                { q: "See you ___! (¡Nos vemos luego!)", a: "later", help: "Despedida cotidiana muy común." }
+            pronunciation: [
+                { q: "What is the -ed sound for STARTED? (Escribe: /id/, /t/ o /d/)", a: "/id/", help: "Los verbos que terminan en sonido T o D suenan como /id/." },
+                { q: "What is the -ed sound for COOKED? (Escribe: /id/, /t/ o /d/)", a: "/t/", help: "Los verbos que terminan en K tienen sonido final de /t/ seco." },
+                { q: "What is the -ed sound for CLEANED? (Escribe: /id/, /t/ o /d/)", a: "/d/", help: "Los que terminan en N tienen un sonido suave de /d/." },
+                { q: "What is the -ed sound for WORKED? (Escribe: /id/, /t/ o /d/)", a: "/t/", help: "Termina en K, igual que 'cooked'." },
+                { q: "What is the -ed sound for NEEDED? (Escribe: /id/, /t/ o /d/)", a: "/id/", help: "Termina en D, por eso añade una sílaba con sonido /id/." }
             ]
         };
 
-        let currentCategory = 'grammar';
+        let currentCategory = 'irregulars';
         let currentIndex = 0;
 
-        // Cargar progreso inicial o crear estructura limpia
-        let userProgress = JSON.parse(localStorage.getItem('cambridge_a2_progress')) || {
-            grammar: {},
-            verbs: {},
-            everyday: {}
+        let userProgress = JSON.parse(localStorage.getItem('pdf_verbs_progress')) || {
+            irregulars: {},
+            reg_past: {},
+            pronunciation: {}
         };
 
         function updateProgressUI() {
@@ -203,9 +201,8 @@
 
         function loadQuestion() {
             const catQuestions = database[currentCategory];
-            
-            // Buscar la primera pregunta no resuelta en esta sección
             let found = false;
+            
             for(let i = 0; i < catQuestions.length; i++) {
                 if(!userProgress[currentCategory][i]) {
                     currentIndex = i;
@@ -214,10 +211,9 @@
                 }
             }
 
-            // Si ya terminó todas, se muestra la primera para repasar
             if(!found) {
                 currentIndex = 0;
-                document.getElementById('question-text').innerHTML = "✨ ¡Completaste esta sección! Puedes repasar:<br><br> " + catQuestions[currentIndex].q;
+                document.getElementById('question-text').innerHTML = "🎉 ¡Sección completada con éxito! Puedes repasar:<br><br> " + catQuestions[currentIndex].q;
             } else {
                 document.getElementById('question-text').innerText = catQuestions[currentIndex].q;
             }
@@ -235,18 +231,17 @@
 
             if (userAnswer === correctAnswer) {
                 feedbackBox.className = "feedback correct";
-                feedbackBox.innerText = "¡Excelente! Correcto. 🎯";
+                feedbackBox.innerText = "¡Correcto! Guardado en tu progreso. 🏆";
                 
-                // Guardar progreso real
                 userProgress[currentCategory][currentIndex] = true;
-                localStorage.setItem('cambridge_a2_progress', JSON.stringify(userProgress));
+                localStorage.setItem('pdf_verbs_progress', JSON.stringify(userProgress));
                 
                 updateProgressUI();
                 
                 setTimeout(() => {
                     feedbackBox.className = "feedback";
                     loadQuestion();
-                }, 2000);
+                }, 1800);
             } else {
                 feedbackBox.className = "feedback incorrect";
                 feedbackBox.innerHTML = `Inténtalo de nuevo. <br><small>Pista: ${helpText}</small>`;
@@ -254,24 +249,20 @@
         }
 
         function handleKeyPress(e) {
-            if (e.key === 'Enter') {
-                checkAnswer();
-            }
+            if (e.key === 'Enter') { checkAnswer(); }
         }
 
         function resetProgress() {
-            if(confirm("¿Seguro que quieres borrar tus respuestas guardadas?")) {
-                localStorage.removeItem('cambridge_a2_progress');
-                userProgress = { grammar: {}, verbs: {}, everyday: {} };
+            if(confirm("¿Quieres reiniciar el progreso de tus verbos?")) {
+                localStorage.removeItem('pdf_verbs_progress');
+                userProgress = { irregulars: {}, reg_past: {}, pronunciation: {} };
                 updateProgressUI();
                 loadQuestion();
             }
         }
 
-        // Inicializar la app al cargar la página
         updateProgressUI();
         loadQuestion();
     </script>
 </body>
 </html>
-
