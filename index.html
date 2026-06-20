@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cambridge KET A2 - Práctica Interactiva</title>
+    <style>
+        :root {
+            --primary: #007bff;
+            --success: #28a745;
+            --danger: #dc3545;
+            --dark: #343a40;
+            --light: #f8f9fa;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 650px;
+            margin: 30px auto;
+            padding: 20px;
+            background-color: #f4f6f9;
+            color: var(--dark);
+        }
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        h2 { text-align: center; color: var(--primary); margin-top: 0; }
+        .tabs {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 10px 15px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #6c757d;
+        }
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+        }
+        .progress-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--light);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        .score-badge {
+            background: var(--success);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        .question-box {
+            font-size: 18px;
+            margin: 25px 0;
+            line-height: 1.5;
+        }
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ced4da;
+            border-radius: 6px;
+            font-size: 16px;
+            outline: none;
+        }
+        input[type="text"]:focus {
+            border-color: var(--primary);
+        }
+        button.action-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button.action-btn:hover { background: #0056b3; }
+        .feedback {
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 10px;
+            display: none;
+        }
+        .feedback.correct { background: #d4edda; color: #155724; display: block; }
+        .feedback.incorrect { background: #f8d7da; color: #721c24; display: block; }
+        .reset-btn {
+            background: none;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            font-size: 12px;
+            text-decoration: underline;
+            display: block;
+            margin: 20px auto 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>Cambridge A2 Prep Tracker</h2>
+        
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchCategory('grammar')">Gramática</button>
+            <button class="tab-btn" onclick="switchCategory('verbs')">Verbos A2</button>
+            <button class="tab-btn" onclick="switchCategory('everyday')">Frases Diarias</button>
+        </div>
+
+        <div class="progress-container">
+            <span>Progreso de esta sección:</span>
+            <div><span id="score-display" class="score-badge">0</span> / <span id="total-display">0</span></div>
+        </div>
+
+        <div class="question-box">
+            <p id="question-text">Cargando pregunta...</p>
+        </div>
+
+        <div class="input-group">
+            <input type="text" id="user-input" placeholder="Escribe tu respuesta aquí..." autocomplete="off" onkeypress="handleKeyPress(event)">
+            <button class="action-btn" onclick="checkAnswer()">Verificar</button>
+        </div>
+
+        <div id="feedback-box" class="feedback"></div>
+
+        <button class="reset-btn" onclick="resetProgress()">Reiniciar todo el progreso</button>
+    </div>
+
+    <script>
+        const database = {
+            grammar: [
+                { q: "Is ___ raining in Quito today?", a: "it", help: "Sujeto impersonal para el clima." },
+                { q: "This is a beautiful picture inspired ___ Venice.", a: "by", help: "Inspirado 'por' un lugar se dice 'inspired by'." },
+                { q: "I don't have ___ money to buy that expensive car.", a: "any", help: "Se usa en frases negativas para decir 'nada de'." },
+                { q: "She is ___ tallest student in the English class.", a: "the", help: "Artículo para el superlativo (la más alta)." },
+                { q: "Where ___ you go on vacation last summer?", a: "did", help: "Auxiliar para preguntas en pasado simple." }
+            ],
+            verbs: [
+                { q: "Yesterday, I ___ (compré) a new tool for my work.", a: "bought", help: "Pasado irregular del verbo 'buy'." },
+                { q: "He ___ (no habla) English very well yet.", a: "doesn't speak", help: "Negativo en presente para tercera persona (He/She)." },
+                { q: "We have ___ (visto) that movie twice.", a: "seen", help: "Participio del verbo 'see' para presente perfecto." },
+                { q: "Can you ___ (reparar) this machine, please?", a: "fix", help: "Verbo regular. Después de 'can' va el verbo base." },
+                { q: "She ___ (está haciendo) her homework right now.", a: "is doing", help: "Presente continuo para una acción en el momento." }
+            ],
+            everyday: [
+                { q: "___ ___ ___? (¿A qué te dedicas / Cuál es tu trabajo?)", a: "what do you do", help: "Frase típica para preguntar la profesión." },
+                { q: "How ___ is this radio? (¿Cuánto cuesta...?)", a: "much", help: "Pregunta estándar para precios." },
+                { q: "Excuse me, can you tell me the ___ to the museum?", a: "way", help: "Pedir direcciones: 'the way to' (el camino a)." },
+                { q: "Nice to ___ you. (Gusto en conocerte)", a: "meet", help: "Frase básica de saludo al conocer a alguien." },
+                { q: "See you ___! (¡Nos vemos luego!)", a: "later", help: "Despedida cotidiana muy común." }
+            ]
+        };
+
+        let currentCategory = 'grammar';
+        let currentIndex = 0;
+
+        // Cargar progreso inicial o crear estructura limpia
+        let userProgress = JSON.parse(localStorage.getItem('cambridge_a2_progress')) || {
+            grammar: {},
+            verbs: {},
+            everyday: {}
+        };
+
+        function updateProgressUI() {
+            const catQuestions = database[currentCategory];
+            const completedCount = Object.keys(userProgress[currentCategory]).filter(k => userProgress[currentCategory][k] === true).length;
+            
+            document.getElementById('score-display').innerText = completedCount;
+            document.getElementById('total-display').innerText = catQuestions.length;
+        }
+
+        function switchCategory(category) {
+            currentCategory = category;
+            currentIndex = 0;
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            updateProgressUI();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const catQuestions = database[currentCategory];
+            
+            // Buscar la primera pregunta no resuelta en esta sección
+            let found = false;
+            for(let i = 0; i < catQuestions.length; i++) {
+                if(!userProgress[currentCategory][i]) {
+                    currentIndex = i;
+                    found = true;
+                    break;
+                }
+            }
+
+            // Si ya terminó todas, se muestra la primera para repasar
+            if(!found) {
+                currentIndex = 0;
+                document.getElementById('question-text').innerHTML = "✨ ¡Completaste esta sección! Puedes repasar:<br><br> " + catQuestions[currentIndex].q;
+            } else {
+                document.getElementById('question-text').innerText = catQuestions[currentIndex].q;
+            }
+            
+            document.getElementById('user-input').value = "";
+            document.getElementById('user-input').focus();
+        }
+
+        function checkAnswer() {
+            const inputField = document.getElementById('user-input');
+            const feedbackBox = document.getElementById('feedback-box');
+            const userAnswer = inputField.value.trim().toLowerCase();
+            const correctAnswer = database[currentCategory][currentIndex].a.toLowerCase();
+            const helpText = database[currentCategory][currentIndex].help;
+
+            if (userAnswer === correctAnswer) {
+                feedbackBox.className = "feedback correct";
+                feedbackBox.innerText = "¡Excelente! Correcto. 🎯";
+                
+                // Guardar progreso real
+                userProgress[currentCategory][currentIndex] = true;
+                localStorage.setItem('cambridge_a2_progress', JSON.stringify(userProgress));
+                
+                updateProgressUI();
+                
+                setTimeout(() => {
+                    feedbackBox.className = "feedback";
+                    loadQuestion();
+                }, 2000);
+            } else {
+                feedbackBox.className = "feedback incorrect";
+                feedbackBox.innerHTML = `Inténtalo de nuevo. <br><small>Pista: ${helpText}</small>`;
+            }
+        }
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        }
+
+        function resetProgress() {
+            if(confirm("¿Seguro que quieres borrar tus respuestas guardadas?")) {
+                localStorage.removeItem('cambridge_a2_progress');
+                userProgress = { grammar: {}, verbs: {}, everyday: {} };
+                updateProgressUI();
+                loadQuestion();
+            }
+        }
+
+        // Inicializar la app al cargar la página
+        updateProgressUI();
+        loadQuestion();
+    </script>
+</body>
+</html>
+
